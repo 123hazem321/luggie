@@ -1,0 +1,35 @@
+import express from 'express';
+import { checkUser, insertUser, searchUser } from '../controllers/userCon.js';
+import { getCart } from '../controllers/CartCon.js';
+import { getProducts, getProduct, getRelatedProducts } from '../controllers/ProductCon.js'
+const router = express.Router();
+
+router.post('/login', (req: any, res: any) => {
+    checkUser(req, res);
+})
+
+router.get('/profile', (req: any, res: any) => {
+    searchUser(req, res)
+})
+
+router.post('/sign-up', (req: any, res: any) => {
+    insertUser(req, res)
+})
+
+router.get('/cart', (req: any, res: any) => {
+    getCart(req, res);
+})
+
+router.get('/products', (req: any, res: any) => {
+    getProducts(req, res);
+})
+
+router.get('/product', (req: any, res: any) => {
+    getProduct(req, res);
+})
+
+router.get('/related', (req: any, res: any) => {
+    getRelatedProducts(req, res);
+})
+
+export default router;

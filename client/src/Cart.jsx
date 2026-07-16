@@ -1,0 +1,135 @@
+import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import api from "./Axios"
+import Spinner from "./components/Spinner";
+import { useAuth } from "./Auth";
+import axios from "axios"
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+
+async function fetchCart() {
+    try {
+        const response = await api.get('/cart', { withCredentials: true })
+        return response.data.products ?? [];
+    } catch (err) {
+        // Let React Query handle the error consistently
+        const msg = err?.response?.data?.msg || err?.response?.data?.message;
+        if (msg) throw new Error(msg);
+        throw err;
+    }
+}
+
+
+function ShoppingCart() {
+    const { user, loading: authLoading } = useAuth()
+    const userId = user?.id;
+    const { isLoading, isError, data, error } = useQuery({
+        queryKey: ["cart", userId],
+        queryFn: fetchCart,
+        enabled: !!userId && !authLoading,
+    })
+
+
+    if (isLoading) {
+        return <Spinner />
+    }
+    if (isError) {
+        if (axios.isAxiosError(error)) {
+            return (
+                <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mt-8 text-center">
+                    Error: {error.response?.data?.message}
+                </h1>
+            )
+        }
+    }
+
+    if (!data || data.length === 0) {
+        return (
+            <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mt-8 text-center">
+                Your cart is empty.
+            </h1>
+        )
+    }
+    return (
+        <>
+            {data.map((item, index) => {
+                return (
+                    <div key={index} className="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:-translate-y-1 transition-transform duration-300 flex flex-col sm:flex-row gap-6 items-center sm:items-start border border-surface-container-high">
+                        <div className="w-32 h-32 rounded-lg overflow-hidden shrink-0 bg-surface-container flex items-center justify-center">
+                            <img className="w-full h-full object-cover" data-alt="A minimalist, high-quality product shot of a modern ceramic vase on a clean, light grey background. Bright, natural lighting accentuating the smooth texture. Warm yellow accent lighting creating subtle highlights. Effortless joy and trustworthy brightness aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_NobsyzgU0Xaa-EbfCmvEsIA7S8DPVos0gwtadTZPgeGah9OQ7xPtnnL7NBK29fuzxtUqidT63bwJQJHsZqmAq_i841kquh43PYem0Z87ow3CG2nc6KPbCQGKXAJzGLArviFKU45B-bq5F8RiM_bemZJMkyWKswiH0V4IaYLwQoSi1SkCV0RQ1hfyCJ7CiVqrnGzavccr9JYiKyItIGZeGfSpQwKyykWsX95jbAj6jN6iNZcYo9EyX4tkeQiZ72kHDYNNcVhsKQ" />
+                        </div>
+                        <div className="flex-grow flex flex-col h-full justify-between w-full">
+                            <div className="flex justify-between items-start mb-4 sm:mb-0">
+                                <div>
+                                    <h3 className="font-headline-md text-headline-md text-on-surface">
+                                        {item.name}
+                                    </h3>
+                                </div>
+                                <span className="font-headline-md text-headline-md text-on-surface font-bold">${item.price}</span>
+                            </div>
+                            <div className="flex justify-between items-end mt-auto">
+                                <div className="flex items-center gap-3 border border-outline-variant rounded-full px-3 py-1 bg-surface">
+                                    <button className="text-on-surface-variant hover:text-primary transition-colors material-symbols-outlined p-1 text-sm">remove</button>
+                                    <span className="font-label-sm text-label-sm w-4 text-center">{item.quantity}</span>
+                                    <button className="text-on-surface-variant hover:text-primary transition-colors material-symbols-outlined p-1 text-sm">add</button>
+                                </div>
+                                <button className="text-error hover:text-on-error-container transition-colors flex items-center gap-1 font-label-sm text-label-sm underline underline-offset-2">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )
+            })}
+        </>
+    )
+}
+
+export default function Cart() {
+    let anchors = ['shop all', 'new arrivals', 'best sellers', 'categories', 'deals'];
+
+    return (
+        <div className="bg-background text-on-background font-body-md min-h-screen flex flex-col">
+            <Navbar />
+            <main className="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12">
+                <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-8">Your Cart</h1>
+                <div className="flex flex-col lg:flex-row gap-gutter">
+                    <div className="w-full lg:w-2/3 flex flex-col gap-6 overflow-y-auto">
+                        < ShoppingCart />
+                    </div>
+                    <div className="w-full lg:w-1/3">
+                        <div className="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] border border-surface-container-high sticky top-28">
+                            <h2 className="font-headline-md text-headline-md text-on-surface mb-6 border-b border-surface-variant pb-4">Order Summary</h2>
+                            <div className="flex flex-col gap-4 mb-6">
+                                <div className="flex justify-between text-on-surface-variant">
+                                    <span>Subtotal</span>
+                                    <span className="text-on-surface font-semibold">$285.00</span>
+                                </div>
+                                <div className="flex justify-between text-on-surface-variant">
+                                    <span>Shipping</span>
+                                    <span className="text-on-surface font-semibold">Calculated at checkout</span>
+                                </div>
+                                <div className="flex justify-between text-on-surface-variant">
+                                    <span>Tax</span>
+                                    <span className="text-on-surface font-semibold">$0.00</span>
+                                </div>
+                            </div>
+                            <div className="flex justify-between items-center border-t border-surface-variant pt-4 mb-8">
+                                <span className="font-headline-md text-headline-md text-on-surface">Total</span>
+                                <span className="font-display-lg text-[32px] font-bold text-on-surface">$285.00</span>
+                            </div>
+                            <button className="w-full bg-primary-container text-on-primary-fixed font-label-sm text-label-sm py-4 rounded-lg hover:-translate-y-1 transition-transform duration-200 shadow-md flex justify-center items-center gap-2">
+                                Proceed to Checkout
+                                <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                            </button>
+                            <div className="mt-4 text-center text-sm text-on-surface-variant flex items-center justify-center gap-1">
+                                <span className="material-symbols-outlined text-sm">lock</span> Secure Checkout
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main >
+            <Footer />
+        </div >
+    )
+}
