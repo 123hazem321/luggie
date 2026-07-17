@@ -112,10 +112,10 @@ export async function subtractCartQuantity(req: any, res: any) {
 
 export async function deleteCartItem(req: any, res: any) {
     try {
-        let { cartItemId } = req.body;
-        console.log(cartItemId);
+        let { id } = req.params;
+        id = parseInt(id);
         await prisma.cartItem.delete({
-            where: { id: cartItemId },
+            where: { id: id },
         })
         return res.status(200).json({ "msg": "item deleted successfully" })
     } catch (error) {

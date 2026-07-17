@@ -20,7 +20,7 @@ async function fetchCart() {
     }
 }
 
-async function incrementQuantity({cartItemId}) {
+async function incrementQuantity({ cartItemId }) {
     try {
         const credentials = { cartItemId: cartItemId };
         console.log(`credentials: ${credentials.cartItemId}`)
@@ -34,14 +34,26 @@ async function incrementQuantity({cartItemId}) {
     }
 }
 
-async function decrementQuantity({cartItemId}) {
+async function decrementQuantity({ cartItemId }) {
     try {
         const credentials = { cartItemId: cartItemId };
         console.log(`credentials: ${credentials.cartItemId}`)
         const response = await api.patch('/cart-sub-quantity', credentials, { withCredentials: true })
         return response?.data?.msg;
     } catch (err) {
-        // Let React Query handle the error consistently
+        const msg = err?.response?.data?.msg || err?.response?.data?.message;
+        if (msg) throw new Error(msg);
+        throw err;
+    }
+}
+
+async function onDeleteItem({ cartItemId }) {
+    try {
+        const credentials = { cartItemId: cartItemId };
+        console.log(`credentials: ${credentials.cartItemId}`)
+        const response = await api.delete(`/delete-cartItem/${cartItemId}`, credentials, { withCredentials: true })
+        return response?.data?.msg;
+    } catch (err) {
         const msg = err?.response?.data?.msg || err?.response?.data?.message;
         if (msg) throw new Error(msg);
         throw err;
@@ -114,6 +126,34 @@ function ShoppingCart() {
         },
     })
 
+    const { mutate: deleteItem } = useMutation({
+        mutationFn: (items) => onDeleteItem(items),
+        onMutate: async ({ cartItemId }) => {
+            console.log(cartItemId);
+            await queryClient.cancelQueries(["cart", userId]);
+            const previousCart = queryClient.getQueryData(["cart", userId]);
+
+            queryClient.setQueryData(["cart", userId], old =>
+                old.filter(item => item.id !== cartItemId)
+            );
+
+            return { previousCart };
+        },
+
+        onError: (err, variables, context) => {
+            queryClient.setQueryData(["cart", userId], context.previousCart);
+            console.log("Failed to delete item.");
+        },
+
+        onSettled: (data) => {
+            queryClient.invalidateQueries(["cart", userId]);
+        },
+
+        onSucces: (data) => {
+            console.log(data);
+        }
+    })
+
     if (isLoading) {
         return <Spinner />
     }
@@ -159,7 +199,7 @@ function ShoppingCart() {
                                     <span className="font-label-sm text-label-sm w-4 text-center">{item.quantity}</span>
                                     <button onClick={() => { addQuantity({ cartItemId: item.id, quantity: item.quantity }) }} className="text-on-surface-variant hover:text-primary transition-colors material-symbols-outlined p-1 text-sm">add</button>
                                 </div>
-                                <button className="text-error hover:text-on-error-container transition-colors flex items-center gap-1 font-label-sm text-label-sm underline underline-offset-2">
+                                <button onClick={() => { deleteItem({ cartItemId: item.id }) }} className="text-error hover:text-on-error-container transition-colors flex items-center gap-1 font-label-sm text-label-sm underline underline-offset-2">
                                     Remove
                                 </button>
                             </div>

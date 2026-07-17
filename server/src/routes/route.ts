@@ -1,6 +1,6 @@
 import express from 'express';
 import { checkUser, insertUser, searchUser } from '../controllers/userCon.js';
-import { getCart, addCart, addCartQuantity, subtractCartQuantity } from '../controllers/CartCon.js';
+import { getCart, addCart, addCartQuantity, subtractCartQuantity, deleteCartItem } from '../controllers/CartCon.js';
 import { getProducts, getProduct, getRelatedProducts } from '../controllers/ProductCon.js'
 const router = express.Router();
 
@@ -42,6 +42,10 @@ router.patch('/cart-add-quantity', (req: any, res: any) => {
 
 router.patch('/cart-sub-quantity', (req: any, res: any) => {
     subtractCartQuantity(req, res);
+})
+
+router.delete('/delete-cartItem/:id', (req: any, res: any) => {
+    deleteCartItem(req, res);
 })
 
 
