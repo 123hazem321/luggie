@@ -1,12 +1,14 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { useAuth } from './Auth';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import axios from 'axios';
+import { useAuth } from './Auth';
 import api from './Axios';
 import Spinner from './components/Spinner';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
 import RelatedItems from "./components/relatedProducts";
+import toast from 'react-hot-toast';
 
 
 
@@ -19,7 +21,6 @@ async function fetchProduct(id) {
         });
         return res.data.product;
     } catch (err) {
-        // Let React Query handle the error consistently
         const msg = err?.response?.data?.msg || err?.response?.data?.message;
         if (msg) throw new Error(msg);
         throw err;
@@ -30,6 +31,7 @@ async function fetchProduct(id) {
 export default function ProductDetails() {
     const navigate = useNavigate();
     const { id } = useParams();
+    const [quantity, setQuantity] = useState(1);
     const { data, isLoading, isError, error } = useQuery({
         queryKey: ["product", id],
         queryFn: () => fetchProduct(id),
@@ -52,7 +54,71 @@ export default function ProductDetails() {
                 </h1>
             );
         }
+    }
 
+    async function addToCart(items) {
+        try {
+            let res = await api.post('/addToCart', items, { withCredentials: true });
+            return res?.data?.msg;
+        } catch (err) {
+            const msg = err?.response?.data?.msg || err?.response?.data?.message;
+            if (msg) throw new Error(msg);
+            throw err;
+        }
+    }
+
+
+    function CartBtn() {
+        const { user, loading: authLoading } = useAuth();
+        const { userId } = user;
+        const queryClient = useQueryClient();
+
+        const { mutate: addCart, isPending } = useMutation({
+            mutationFn: (items) => addToCart(items) ,
+            onSuccess: (data) => {
+                queryClient.invalidateQueries({ queryKey: ["cart", userId] });
+                toast.success(data);
+            },
+            onError: (error, postId, context) => {
+                toast.error("Failed to add item. Please try again.");
+            }
+        });
+
+        return (
+            <button onClick={() => addCart({ productId: data.id, userId: userId, quantity: quantity })} disabled={isPending} className="bg-primary-container text-on-primary-container py-4 rounded-lg font-bold hover:brightness-95 transition-all flex items-center justify-center gap-2 shadow-md">
+                <span className="material-symbols-outlined">shopping_bag</span>
+                {isPending ? 'Adding...' : 'Add to Cart'}
+            </button>
+        )
+    }
+
+    function BuyNowBtn() {
+        const { user, loading: authLoading } = useAuth();
+        const { userId } = user;
+        const queryClient = useQueryClient();
+
+        const { mutate: addCartNow, isPending } = useMutation({
+            mutationFn: (items) => {
+                addToCart(items)
+                navigate("/cart");
+            },
+            onSuccess: () => {
+                queryClient.invalidateQueries({ queryKey: ["cart", userId] });
+                console.log('hello');
+                console.log("Item added to cart!");
+            },
+            onError: (error, postId, context) => {
+                console.log('hello');
+                console.log("Failed to add item. Please try again.");
+                console.log(error);
+            }
+        });
+
+        return (
+            <button onClick={() => {addCartNow({ productId: data.id, userId: userId, quantity: quantity })}} disabled={isPending} className="bg-on-background text-white py-4 rounded-lg font-bold hover:bg-opacity-90 transition-all shadow-md">
+                {isPending ? 'Buying...' : 'Buy It Now'}
+            </button>
+        )
     }
 
     function cartRedirect(e) {
@@ -117,11 +183,11 @@ export default function ProductDetails() {
                                 <div className="space-y-3">
                                     <p className="font-label-sm text-label-sm text-on-surface">Quantity</p>
                                     <div className="flex items-center bg-surface-container rounded-lg border border-outline-variant">
-                                        <button className="p-3 hover:text-primary transition-colors" onClick={() => ''}>
+                                        <button className="p-3 hover:text-primary transition-colors" onClick={() => { setQuantity(quantity - 1) }}>
                                             <span className="material-symbols-outlined">remove</span>
                                         </button>
-                                        <input className="w-12 bg-transparent border-none text-center focus:ring-0 font-bold" min="1" type="number" value="1" onChange={() => ''} />
-                                        <button className="p-3 hover:text-primary transition-colors" onClick={() => ''}>
+                                        <input className="w-12 bg-transparent border-none text-center focus:ring-0 font-bold" min="1" type="number" value={quantity} onChange={(e) => { setQuantity(parseInt(e.target.value)) }} />
+                                        <button className="p-3 hover:text-primary transition-colors" onClick={() => { setQuantity(quantity + 1) }}>
                                             <span className="material-symbols-outlined">add</span>
                                         </button>
                                     </div>
@@ -129,13 +195,8 @@ export default function ProductDetails() {
                             </div>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-                            <button className="bg-primary-container text-on-primary-container py-4 rounded-lg font-bold hover:brightness-95 transition-all flex items-center justify-center gap-2 shadow-md">
-                                <span className="material-symbols-outlined">shopping_bag</span>
-                                Add to Cart
-                            </button>
-                            <button className="bg-on-background text-white py-4 rounded-lg font-bold hover:bg-opacity-90 transition-all shadow-md">
-                                Buy It Now
-                            </button>
+                            <CartBtn />
+                            <BuyNowBtn />
                         </div>
                         <div className="grid grid-cols-2 gap-4 py-8 border-y border-surface-container-highest">
                             <div className="flex items-center gap-3">
