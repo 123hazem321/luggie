@@ -84,7 +84,7 @@ export const insertUser = async function (req, res) {
             }
         });
         console.log("Query result:", result);
-        res.status(201).json({ "msg": "player added successfully" });
+        res.status(201).json({ "msg": "user added successfully" });
     }
     catch (error) {
         res.status(500).json({ "msg": "something went wrong!" });

@@ -11,8 +11,12 @@ import Login from './Login'
 import Cart from './Cart'
 import Search from './Search'
 import { Navigate } from 'react-router-dom';
-import { ProdProvider } from './productsContext'
+import { ProdProvider } from './productsContext';
+import { CartProvider } from './cartContext';
 import ProductDetails from './ProdctDetails'
+import Orders from './Orders'
+import { OrdersProvider } from './ordersContext'
+import SignUp from './SignUp'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -40,9 +44,11 @@ function App() {
             <Route path='/' element={<Navigate to="/dashboard" replace />} />
             <Route path='/dashboard' element={<PrivateRoute><Dashboard /></PrivateRoute>}></Route>
             <Route path='/login' element={<Login />}></Route>
-            <Route path='/cart' element={<PrivateRoute><Cart /></PrivateRoute>}></Route>
+            <Route path='/sign-up' element={<SignUp />}></Route>
+            <Route path='/cart' element={<CartProvider><PrivateRoute><Cart /></PrivateRoute></CartProvider>}></Route>
             <Route path='/search' element={<ProdProvider><PrivateRoute><Search /></PrivateRoute></ProdProvider>}></Route>
             <Route path='/product/:id' element={<PrivateRoute><ProductDetails /></PrivateRoute>}></Route>
+            <Route path='/orders' element={<OrdersProvider><PrivateRoute><Orders /></PrivateRoute></OrdersProvider>}></Route>
           </Routes>
         </BrowserRouter>
       </AuthProvider>

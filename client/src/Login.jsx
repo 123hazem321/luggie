@@ -46,7 +46,7 @@ export default function Login() {
                             </h2>
                             <p className="mt-2 text-body-md text-on-surface-variant">
                                 Don't have an account?
-                                <a className="opacity-50 ml-1 font-semibold text-primary hover:text-primary-fixed-dim transition-colors duration-200">
+                                <a href='/sign-up' className="ml-1 font-semibold text-primary hover:text-primary-fixed-dim transition-colors duration-200">
                                     Create Account
                                 </a>
                             </p>

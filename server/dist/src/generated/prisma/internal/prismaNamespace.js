@@ -69,7 +69,11 @@ export const AnyNull = runtime.AnyNull;
 export const ModelName = {
     User: 'User',
     Product: 'Product',
-    Cart: 'Cart'
+    Cart: 'Cart',
+    CartItem: 'CartItem',
+    Image: 'Image',
+    Order: 'Order',
+    OrderItem: 'OrderItem'
 };
 /**
  * Enums
@@ -89,15 +93,46 @@ export const UserScalarFieldEnum = {
 export const ProductScalarFieldEnum = {
     id: 'id',
     name: 'name',
+    subtitle: 'subtitle',
+    description: 'description',
     price: 'price',
     stock: 'stock',
     category: 'category'
 };
 export const CartScalarFieldEnum = {
     id: 'id',
-    userId: 'userId',
+    userId: 'userId'
+};
+export const CartItemScalarFieldEnum = {
+    id: 'id',
+    cartId: 'cartId',
     productId: 'productId',
     quantity: 'quantity'
+};
+export const ImageScalarFieldEnum = {
+    id: 'id',
+    filename: 'filename',
+    originalname: 'originalname',
+    mimetype: 'mimetype',
+    size: 'size',
+    path: 'path',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
+    productId: 'productId'
+};
+export const OrderScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    total: 'total',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+export const OrderItemScalarFieldEnum = {
+    id: 'id',
+    orderId: 'orderId',
+    productId: 'productId',
+    quantity: 'quantity',
+    price: 'price'
 };
 export const SortOrder = {
     asc: 'asc',

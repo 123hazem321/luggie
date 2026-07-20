@@ -1,7 +1,8 @@
 import express from 'express';
 import { checkUser, insertUser, searchUser } from '../controllers/userCon.js';
-import { getCart, addCart, addCartQuantity, subtractCartQuantity, deleteCartItem } from '../controllers/CartCon.js';
+import { getCart, addCart, addCartQuantity, subtractCartQuantity, deleteCartItem, checkout } from '../controllers/CartCon.js';
 import { getProducts, getProduct, getRelatedProducts } from '../controllers/ProductCon.js'
+import { getOrders } from '../controllers/OrdersCon.js';
 const router = express.Router();
 
 router.post('/login', (req: any, res: any) => {
@@ -48,6 +49,13 @@ router.delete('/delete-cartItem/:id', (req: any, res: any) => {
     deleteCartItem(req, res);
 })
 
+router.post('/cart-checkout', (req: any, res: any) => {
+    checkout(req, res);
+})
+
+router.get('/orders', (req: any, res: any) => {
+    getOrders(req, res);
+})
 
 
 export default router;

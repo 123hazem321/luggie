@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import api from "./Axios"
 import Spinner from "./components/Spinner";
 import { useAuth } from "./Auth";
@@ -7,6 +7,8 @@ import axios from "axios"
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import toast from 'react-hot-toast';
+import { useCart } from "./cartContext";
+import CheckoutButton from "./components/cartCheckoutBtn";
 
 async function fetchCart() {
     try {
@@ -62,6 +64,7 @@ async function onDeleteItem({ cartItemId }) {
 
 
 function ShoppingCart() {
+    const { setSubTotalCost } = useCart();
     const queryClient = useQueryClient();
     const { user, loading: authLoading } = useAuth();
     const { userId } = user;
@@ -109,7 +112,7 @@ function ShoppingCart() {
 
             queryClient.setQueryData(["cart", userId], old =>
                 old.map(item =>
-                    item.id === cartItemId ? { ...item, quantity: parseInt(quantity) + 1 } : item
+                    item.id === cartItemId ? { ...item, quantity: parseInt(quantity) - 1 } : item
                 )
             );
 
@@ -154,6 +157,23 @@ function ShoppingCart() {
         }
     })
 
+    useEffect(() => {
+
+        if(data && data.length > 0) {
+            let totalPrice = 0;
+            data.map((item, index) => {
+                let quantity = item.quantity;
+                let price = item.price;
+                quantity = parseInt(quantity);
+                price = parseFloat(price);
+                let total = quantity * price;
+                totalPrice = totalPrice + total;
+            })
+            setSubTotalCost(totalPrice);
+        }
+
+    }, [data]);
+
     if (isLoading) {
         return <Spinner />
     }
@@ -174,6 +194,7 @@ function ShoppingCart() {
             </h1>
         )
     }
+
 
     return (
         <>
@@ -212,7 +233,8 @@ function ShoppingCart() {
 }
 
 export default function Cart() {
-    let anchors = ['shop all', 'new arrivals', 'best sellers', 'categories', 'deals'];
+    const { subTotalCost } = useCart();
+    const totalCost = parseFloat(subTotalCost) / 10 + parseFloat(subTotalCost) + 25;
 
     return (
         <div className="bg-background text-on-background font-body-md min-h-screen flex flex-col">
@@ -229,25 +251,22 @@ export default function Cart() {
                             <div className="flex flex-col gap-4 mb-6">
                                 <div className="flex justify-between text-on-surface-variant">
                                     <span>Subtotal</span>
-                                    <span className="text-on-surface font-semibold">$285.00</span>
+                                    <span className="text-on-surface font-semibold">${subTotalCost}</span>
                                 </div>
                                 <div className="flex justify-between text-on-surface-variant">
                                     <span>Shipping</span>
-                                    <span className="text-on-surface font-semibold">Calculated at checkout</span>
+                                    <span className="text-on-surface font-semibold">$25.00</span>
                                 </div>
                                 <div className="flex justify-between text-on-surface-variant">
                                     <span>Tax</span>
-                                    <span className="text-on-surface font-semibold">$0.00</span>
+                                    <span className="text-on-surface font-semibold">${parseFloat(subTotalCost) / 10}</span>
                                 </div>
                             </div>
                             <div className="flex justify-between items-center border-t border-surface-variant pt-4 mb-8">
                                 <span className="font-headline-md text-headline-md text-on-surface">Total</span>
-                                <span className="font-display-lg text-[32px] font-bold text-on-surface">$285.00</span>
+                                <span className="font-display-lg text-[32px] font-bold text-on-surface">${totalCost}</span>
                             </div>
-                            <button className="w-full bg-primary-container text-on-primary-fixed font-label-sm text-label-sm py-4 rounded-lg hover:-translate-y-1 transition-transform duration-200 shadow-md flex justify-center items-center gap-2">
-                                Proceed to Checkout
-                                <span className="material-symbols-outlined text-lg">arrow_forward</span>
-                            </button>
+                            <CheckoutButton totalCost={totalCost}/>
                             <div className="mt-4 text-center text-sm text-on-surface-variant flex items-center justify-center gap-1">
                                 <span className="material-symbols-outlined text-sm">lock</span> Secure Checkout
                             </div>

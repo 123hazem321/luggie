@@ -33,6 +33,7 @@ export function AuthProvider({ children }) {
             setLoading(false);
         } catch (error) {
             console.log(error);
+            setLoading(false);
         }
     }
     const logout = async function () {

@@ -23,7 +23,8 @@ export const checkUser = async function (req: any, res: any): Promise<void> {
             select: {
                 id: true,
                 name: true,
-                password: true
+                password: true,
+                isadmin: true
             },
             where: {
                 email: email,
@@ -33,10 +34,11 @@ export const checkUser = async function (req: any, res: any): Promise<void> {
         if (!result || result.password !== password) {
             res.status(401).json({ success: false, message: "Invalid email or password" });
         } else {
-            const person: User = { "id": result?.id, "name": result?.name };
+            const person: User = { "id": result?.id, "name": result?.name, "isAdmin": result?.isadmin };
             req.session.name = person.name;
             req.session.userId = person.id;
-            res.status(200).json({ "user": { "name": person.name, "userId": person.id } })
+            req.session.isAdmin = person.isAdmin;
+            res.status(200).json({ "user": { "name": person.name, "userId": person.id, "isAdmin": person.isAdmin } })
         }
     } catch (error) {
         res.status(500).json({ "msg": "something went wrong!", "error": error });
@@ -58,7 +60,8 @@ export const searchUser = async function (req: any, res: any): Promise<void> {
         let result = await prisma.user.findUnique({
             select: {
                 name: true,
-                id: true
+                id: true,
+                isadmin: true
             },
             where: {
                 id: id
@@ -67,8 +70,8 @@ export const searchUser = async function (req: any, res: any): Promise<void> {
         if (!result?.id) {
             return res.status(401).json({ "success": false, "msg": "Not authorized" });
         } else {
-            const person = { "name": result?.name, "id": result?.id };
-            res.status(200).json({ "user": { "name": person.name, "userId": person.id } })
+            const person = { "name": result?.name, "id": result?.id, "isAdmin": result?.isadmin };
+            res.status(200).json({ "user": { "name": person.name, "userId": person.id, "isAdmin": person.isAdmin } })
         }
     } catch (error) {
         res.status(500).json({ "msg": "something went wrong!" });

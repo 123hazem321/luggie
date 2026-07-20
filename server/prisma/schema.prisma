@@ -12,6 +12,7 @@ model User {
   name  String
   email String @unique
   password String
+  isadmin Boolean @default(false)
   carts Cart[]
   orders   Order[]
 }
@@ -41,7 +42,7 @@ model CartItem {
   cartId    Int
   productId Int
   quantity  Int
-  cart      Cart     @relation(fields: [cartId], references: [id])
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
   product   Product  @relation(fields: [productId], references: [id])
 
   @@unique([cartId, productId])

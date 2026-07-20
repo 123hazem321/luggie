@@ -68,14 +68,42 @@ export async function getProduct(req, res) {
             },
         });
         if (!product) {
-            res.status(404).json({ msg: 'not found' });
+            return res.status(404).json({ msg: 'not found' });
         }
-        res.status(200).json({
-            product: product
-        });
+        else {
+            return res.status(200).json({
+                product: product
+            });
+        }
     }
     catch (error) {
         console.error('[getProduct] error:', error);
-        res.status(500).json({ msg: 'Internal server error', error: String(error) });
+        return res.status(500).json({ msg: 'Internal server error', error: String(error) });
+    }
+}
+export async function getRelatedProducts(req, res) {
+    try {
+        let { category, id } = req.query;
+        id = parseInt(id);
+        console.log(category);
+        const products = await prisma.product.findMany({
+            where: {
+                category: category,
+                id: { not: id }
+            },
+            take: 4
+        });
+        if (!products || products.length === 0) {
+            return res.status(404).json({ msg: 'No Related Products Found' });
+        }
+        else {
+            return res.status(200).json({
+                products: products
+            });
+        }
+    }
+    catch (error) {
+        console.error('[getProduct] error:', error);
+        return res.status(500).json({ msg: 'Internal server error', error: String(error) });
     }
 }
