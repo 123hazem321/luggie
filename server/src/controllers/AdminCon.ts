@@ -1,14 +1,6 @@
 import { PrismaClient } from "../generated/prisma/client.js"
 import { PrismaPg } from "@prisma/adapter-pg"
 
-type CartSummary = {
-    id: number;
-    name: string;
-    quantity: number;
-    price: number;
-    productId: number;
-};
-
 const adapter = new PrismaPg({
     connectionString: process.env.DATABASE_URL!
 })
@@ -17,7 +9,7 @@ const prisma = new PrismaClient({
     adapter
 })
 
-export async function GetClientsNum(req: any, res: any) {
+export async function getClientsNum(req: any, res: any) {
     try {
         let isAdmin = req.session.isAdmin;
         if (isAdmin) {
@@ -35,7 +27,7 @@ export async function GetClientsNum(req: any, res: any) {
     }
 }
 
-export async function GetProductsNum(req: any, res: any) {
+export async function getProductsNum(req: any, res: any) {
     try {
         let isAdmin = req.session.isAdmin;
         if (isAdmin) {
@@ -53,7 +45,7 @@ export async function GetProductsNum(req: any, res: any) {
     }
 }
 
-export async function GetOrdersNum(req: any, res: any) {
+export async function getOrdersNum(req: any, res: any) {
     try {
         let isAdmin = req.session.isAdmin;
         if (isAdmin) {
@@ -73,7 +65,7 @@ export async function GetOrdersNum(req: any, res: any) {
 
 
 
-export async function GetClientsAll(req: any, res: any) {
+export async function getClientsAll(req: any, res: any) {
     try {
         let isAdmin = req.session.isAdmin;
         if (isAdmin) {
@@ -98,11 +90,11 @@ export async function GetClientsAll(req: any, res: any) {
     }
 }
 
-export async function GetProductsAll(req: any, res: any) {
+export async function getProductsAll(req: any, res: any) {
     try {
         let isAdmin = req.session.isAdmin;
         if (isAdmin) {
-            let count = await prisma.product.findMany({
+            let products = await prisma.product.findMany({
                 select: {
                     name: true,
                     price: true,
@@ -110,8 +102,8 @@ export async function GetProductsAll(req: any, res: any) {
                     category: true
                 }
             });
-            if (count) {
-                return res.status(200).json({ 'count': count, 'msg': 'user count found' })
+            if (products) {
+                return res.status(200).json({ 'products': products, 'msg': 'user count found' })
             } else {
                 return res.status(404).json({ 'msg': 'not found' })
             }
@@ -250,18 +242,23 @@ export async function deleteOrders(req: any, res: any) {
         let isAdmin = req.session.isAdmin;
         if (isAdmin) {
             let { id: orderId } = req.params;
+            orderId = parseInt(orderId);
             await prisma.order.delete({
                 where: { id: orderId }
             });
-
+            console.log(`after the query`)
             return res.status(204).json({
                 'msg': 'order deleted successfully'
             });
         } else {
             return res.status(403).json({ "msg": "not Authorized" })
         }
-    } catch (error) {
-        return res.status(500).json({ "msg": "something went wrong!", "error": error });
+    } catch (error: any) {
+        if (error.code === 'P2025') {
+            res.status(404).json({ msg: 'Order not found' });
+        } else {
+            res.status(500).json({ msg: 'Something went wrong', error });
+        }
     }
 }
 

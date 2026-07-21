@@ -3,6 +3,7 @@ import { checkUser, insertUser, searchUser } from '../controllers/userCon.js';
 import { getCart, addCart, addCartQuantity, subtractCartQuantity, deleteCartItem, checkout } from '../controllers/CartCon.js';
 import { getProducts, getProduct, getRelatedProducts } from '../controllers/ProductCon.js'
 import { getOrders } from '../controllers/OrdersCon.js';
+import { deleteClients, deleteOrders, deleteProducts, getClientsAll, getClientsNum, getOrdersAll, getOrdersNum, getProductsAll, getProductsNum } from '../controllers/AdminCon.js';
 const router = express.Router();
 
 router.post('/login', (req: any, res: any) => {
@@ -55,6 +56,42 @@ router.post('/cart-checkout', (req: any, res: any) => {
 
 router.get('/orders', (req: any, res: any) => {
     getOrders(req, res);
+})
+
+router.get('/clients-num', (req: any, res: any) => {
+    getClientsNum(req, res);
+})
+
+router.get('/products-num', (req: any, res: any) => {
+    getProductsNum(req, res);
+})
+
+router.get('/orders-num', (req: any, res: any) => {
+    getOrdersNum(req, res);
+})
+
+router.get('/clients-all', (req: any, res: any) => {
+    getClientsAll(req, res);
+})
+
+router.get('/products-all', (req: any, res: any) => {
+    getProductsAll(req, res);
+})
+
+router.get('/orders-all', (req: any, res: any) => {
+    getOrdersAll(req, res);
+})
+
+router.delete('/clients-delete/:id', (req: any, res: any) => {
+    deleteClients(req, res);
+})
+
+router.delete('/products-delete/:id', (req: any, res: any) => {
+    deleteProducts(req, res);
+})
+
+router.delete('/orders-delete/:id', (req: any, res: any) => {
+    deleteOrders(req, res);
 })
 
 
