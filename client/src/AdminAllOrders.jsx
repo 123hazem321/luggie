@@ -20,26 +20,29 @@
 
 
 import AllOrdersList from "./components/AllOrdersList";
-import AllProductsList from "./components/AllProductsList";
 import Footer from "./components/Footer";
-import Navbar from "./components/Navbar";
+import Sidebar from "./components/Sidebar";
 
-export default function AdminAllProducts() {
+export default function AdminAllOrders() {
     return (
-        <div className="bg-surface text-on-surface min-h-screen flex flex-col">
-            <Navbar />
-            <main className="flex-grow max-w-container-max mx-auto w-full px-margin-desktop py-12">
-                <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                    <div>
-                        <h1 className="font-display-lg text-display-lg text-on-surface mb-2">Order Management</h1>
-                        <p className="text-secondary font-body-md text-body-md">Manage, track, and fulfill customer orders across all channels.</p>
+        <div className="bg-surface text-on-surface">
+            <div className="flex min-h-screen">
+                <Sidebar activePage="all-orders" />
+                <main className="flex-1 flex flex-col min-w-0">
+                    <div className="flex-grow max-w-container-max mx-auto w-full px-margin-desktop py-12">
+                        <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                            <div>
+                                <h1 className="font-display-lg text-display-lg text-on-surface mb-2">Order Management</h1>
+                                <p className="text-secondary font-body-md text-body-md">Manage, track, and fulfill customer orders across all channels.</p>
+                            </div>
+                        </div>
+                        <div className="bg-surface-container-lowest border border-outline-variant/20 rounded-xl overflow-hidden shadow-elevation-1">
+                            <AllOrdersList />
+                        </div>
                     </div>
-                </div>
-                <div className="bg-surface-container-lowest border border-outline-variant/20 rounded-xl overflow-hidden shadow-elevation-1">
-                    <AllOrdersList />
-                </div>
-            </main>
-            <Footer />
+                    <Footer />
+                </main>
+            </div>
         </div>
     )
 }

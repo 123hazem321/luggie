@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { replace, useNavigate } from "react-router-dom";
 import { useAuth } from '../Auth';
 import Spinner from './Spinner';
@@ -21,7 +21,19 @@ async function fetchProducts(page, limit) {
     return [res.data.products, res.data.meta] ?? [[], {}];
 }
 
+async function onDeleteItem({ productItemId }) {
+    try {
+        const response = await api.delete(`/products-delete/${productItemId}`, { withCredentials: true })
+        return response?.data?.msg;
+    } catch (err) {
+        const msg = err?.response?.data?.msg || err?.response?.data?.message;
+        if (msg) throw new Error(msg);
+        throw err;
+    }
+}
+
 export default function AllProductsList() {
+    const queryClient = useQueryClient();
     const { page, setPage, addCount } = useProd();
     const limit = 6;
     const { user, isLoading: authLoading } = useAuth();
@@ -36,6 +48,34 @@ export default function AllProductsList() {
         keepPreviousData: true,
     });
 
+    const { mutate: deleteItem } = useMutation({
+        mutationFn: (items) => onDeleteItem(items),
+        onMutate: async ({ productItemId }) => {
+            await queryClient.cancelQueries(["products", page]);
+            const previousProducts = queryClient.getQueryData(["products", page]);
+
+            queryClient.setQueryData(["products", page], old =>
+                old.filter(item => item.id !== productItemId)
+            );
+
+            return { previousProducts };
+        },
+
+        onError: (err, variables, context) => {
+            queryClient.setQueryData(["products", page], context.previousProducts);
+            console.log("Failed to delete item.");
+        },
+
+        onSettled: (data) => {
+            queryClient.invalidateQueries(["products", page]);
+            queryClient.invalidateQueries(["categories"]);
+            queryClient.invalidateQueries(["productsNum"]);
+        },
+
+        onSucces: (data) => {
+            console.log(data);
+        }
+    })
 
     const products = data?.[0] ?? [];
     const meta = data?.[1] ?? {};
@@ -78,10 +118,6 @@ export default function AllProductsList() {
         if (meta?.hasPrevPage) setPage((p) => Math.max(1, p - 1));
     };
 
-    const cardClick = function (id) {
-        navigate(`/order/${id}`, { replace: true })
-    }
-
     return (
         <>
             <div className="bg-white rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] overflow-hidden border border-outline-variant/10">
@@ -103,7 +139,7 @@ export default function AllProductsList() {
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-4">
                                             <div className="w-12 h-12 rounded bg-surface-container-highest flex-shrink-0 overflow-hidden">
-                                                <img className="w-full h-full object-cover" data-alt="A professional, clean overhead shot of a sleek modern ergonomic desk lamp on a white background. The lighting is bright and optimistic, emphasizing its matte finish and sharp design lines. Minimalist retail photography style for a high-end furniture brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9w3O9LT-TxkbsmT_JJ3aqjWiB8ymC_tHrVanzkq0Ciganbne0iFXvqiKIEvYuVwenclNEacNu7INkGqfujPF-W2VMGyvxa6mtUj_1894E8az_nhztYaZl53eANMIWJyCehsVRwPEdJiBPNxTJZ7srbb8TyAogQggv0QTJz12roUwA9lt11JpNkAIiguGC9WGqZWicm72xVx4gkcfz7laV5dWNb7vaH10tsoV9bwTtii5s8H_RIkuU0UQmnAtcqKnliCDTuHW7hg" />
+                                                <img className="w-full h-full object-cover" src={item.image ? `http://localhost:3000/uploads/${item.image.filename}` : "https://placehold.co/100x100/e2e8f0/64748b?text=N"} alt={item.name} />
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="font-body-md text-body-md font-bold text-on-surface">{item.name}</span>
@@ -115,12 +151,7 @@ export default function AllProductsList() {
                                     <td className="px-6 py-4 text-center">
                                         <span className="px-3 py-1 bg-surface-container rounded-full text-xs font-semibold">{item.stock} units</span>
                                     </td>
-                                    <td className="px-6 py-4 text-right">
-                                        <div className="flex justify-end gap-2 action-buttons opacity-0 transition-opacity">
-                                            <button className="p-2 hover:bg-primary-container rounded-lg transition-colors"><span className="material-symbols-outlined text-sm">edit</span></button>
-                                            <button className="p-2 hover:bg-error/10 text-error rounded-lg transition-colors"><span className="material-symbols-outlined text-sm">delete</span></button>
-                                        </div>
-                                    </td>
+                                    <td className="py-4 px-6 text-right"><button onClick={() => { deleteItem({ productItemId: item.id }) }} className="text-error hover:text-error/80 font-label-sm transition-colors">Delete Product</button></td>
                                 </tr>
                             )
                         })}

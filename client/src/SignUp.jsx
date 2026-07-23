@@ -21,6 +21,7 @@ export default function SignUp() {
             setLoading(true);
             let res = await api.post('/sign-up', credentials, { withCredentails: true });
             if (res.status === 201){
+                await new Promise(  resolve => setTimeout(resolve, 1500));
                 navigate('/login');
             }
             return res.data.msg || res.data.message
@@ -33,7 +34,6 @@ export default function SignUp() {
         let credentials = { name, email, password }
         let msg = signUp(credentials);
         setLoading(false);
-        console.log(msg);
     }
 
     if (authLoading) {
@@ -51,7 +51,7 @@ export default function SignUp() {
                     <div className="mx-auto w-full max-w-sm lg:w-96">
                         <div>
                             <a className="font-display-lg text-display-lg text-primary tracking-tight font-black transition-opacity hover:opacity-80" href="#">
-                                Lumina
+                                Luggie
                             </a>
                             <h2 className="mt-8 font-headline-md text-headline-md tracking-tight text-on-surface">
                                 Welcome back
@@ -65,7 +65,7 @@ export default function SignUp() {
                         </div>
                         <div className="mt-10">
                             <div>
-                                <form className="space-y-6" onSubmit={e => { handleClick(e) }}>
+                                <form className="space-y-6" disabled={loading} onSubmit={e => { handleClick(e) }}>
                                     <div>
                                         <label className="block font-label-sm text-label-sm text-on-surface mb-2" htmlFor="email">
                                             User Name

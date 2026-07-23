@@ -1,26 +1,40 @@
-export default function Sidebar() {
+import { Link } from 'react-router-dom';
+
+const linkClasses = (isActive) =>
+    `flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 group ${
+        isActive
+            ? 'sidebar-active bg-primary-container text-on-primary-container font-bold'
+            : 'text-secondary hover:bg-surface-container-high'
+    }`;
+
+const iconClasses = (isActive) =>
+    isActive ? 'material-symbols-outlined' : 'material-symbols-outlined group-hover:text-primary';
+
+export default function Sidebar({ activePage = 'dashboard' }) {
     return (
         <aside className="w-64 bg-surface-container-lowest border-r border-outline-variant hidden md:flex flex-col sticky top-0 h-screen z-40">
             <div className="p-8">
-                <span className="font-display-lg text-headline-md font-black text-primary">Lumina</span>
+                <Link to="/dashboard" className="font-display-lg text-headline-md font-black text-primary hover:opacity-80 transition-opacity">
+                    Lumina
+                </Link>
             </div>
             <nav className="flex-1 px-4 space-y-2 mt-4">
-                <a href="#" className="sidebar-active flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200">
-                    <span className="material-symbols-outlined" data-icon="dashboard" data-original-icon="dashboard">dashboard</span>
+                <Link to="/dashboard" className={linkClasses(activePage === 'dashboard')}>
+                    <span className={iconClasses(activePage === 'dashboard')} data-icon="dashboard">dashboard</span>
                     <span className="font-label-sm text-label-sm">Dashboard</span>
-                </a>
-                <a href="#" className="flex items-center gap-3 px-4 py-3 text-secondary hover:bg-surface-container-high rounded-lg transition-all duration-200 group">
-                    <span className="material-symbols-outlined group-hover:text-primary" data-icon="inventory_2">inventory_2</span>
+                </Link>
+                <Link to="/all-products" className={linkClasses(activePage === 'all-products')}>
+                    <span className={iconClasses(activePage === 'all-products')} data-icon="inventory_2">inventory_2</span>
                     <span className="font-label-sm text-label-sm">All Products</span>
-                </a>
-                <a href="#" className="flex items-center gap-3 px-4 py-3 text-secondary hover:bg-surface-container-high rounded-lg transition-all duration-200 group">
-                    <span className="material-symbols-outlined group-hover:text-primary" data-icon="shopping_bag">shopping_bag</span>
+                </Link>
+                <Link to="/all-orders" className={linkClasses(activePage === 'all-orders')}>
+                    <span className={iconClasses(activePage === 'all-orders')} data-icon="shopping_bag">shopping_bag</span>
                     <span className="font-label-sm text-label-sm">All Orders</span>
-                </a>
-                <a href="#" className="flex items-center gap-3 px-4 py-3 text-secondary hover:bg-surface-container-high rounded-lg transition-all duration-200 group">
-                    <span className="material-symbols-outlined group-hover:text-primary" data-icon="group">group</span>
+                </Link>
+                <Link to="/all-users" className={linkClasses(activePage === 'all-users')}>
+                    <span className={iconClasses(activePage === 'all-users')} data-icon="group">group</span>
                     <span className="font-label-sm text-label-sm">All Users</span>
-                </a>
+                </Link>
             </nav>
             <div className="p-4 mt-auto border-t border-outline-variant">
                 <div className="flex items-center gap-3 p-2 rounded-lg bg-surface-container">

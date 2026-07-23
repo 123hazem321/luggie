@@ -170,6 +170,8 @@ function ShoppingCart() {
                 totalPrice = totalPrice + total;
             })
             setSubTotalCost(totalPrice);
+        }else{
+            setSubTotalCost(0);
         }
 
     }, [data]);
@@ -203,7 +205,7 @@ function ShoppingCart() {
                 return (
                     <div id={item.id} key={index} className="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:-translate-y-1 transition-transform duration-300 flex flex-col sm:flex-row gap-6 items-center sm:items-start border border-surface-container-high">
                         <div className="w-32 h-32 rounded-lg overflow-hidden shrink-0 bg-surface-container flex items-center justify-center">
-                            <img className="w-full h-full object-cover" data-alt="A minimalist, high-quality product shot of a modern ceramic vase on a clean, light grey background. Bright, natural lighting accentuating the smooth texture. Warm yellow accent lighting creating subtle highlights. Effortless joy and trustworthy brightness aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_NobsyzgU0Xaa-EbfCmvEsIA7S8DPVos0gwtadTZPgeGah9OQ7xPtnnL7NBK29fuzxtUqidT63bwJQJHsZqmAq_i841kquh43PYem0Z87ow3CG2nc6KPbCQGKXAJzGLArviFKU45B-bq5F8RiM_bemZJMkyWKswiH0V4IaYLwQoSi1SkCV0RQ1hfyCJ7CiVqrnGzavccr9JYiKyItIGZeGfSpQwKyykWsX95jbAj6jN6iNZcYo9EyX4tkeQiZ72kHDYNNcVhsKQ" />
+                            <img className="w-full h-full object-cover" alt={item.name} src={item.image ? `http://localhost:3000/uploads/${item.image.filename}` : "https://placehold.co/150x150/e2e8f0/64748b?text=No+Image"} />
                         </div>
                         <div className="flex-grow flex flex-col h-full justify-between w-full">
                             <div className="flex justify-between items-start mb-4 sm:mb-0">

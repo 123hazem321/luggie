@@ -1,40 +1,33 @@
 import { PrismaClient } from "../generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-type ProductsSummary = {
-    name: string;
-    quantity: number;
-    price: number;
-};
-
 const adapter = new PrismaPg({
-    connectionString: process.env.DATABASE_URL!,
+    connectionString: process.env.DATABASE_URL,
 });
 
 const prisma = new PrismaClient({
     adapter,
 });
 
-export async function getProducts(req: any, res: any) {
+export async function getProducts(req, res) {
     try {
         let { categories, searchTerm, sortBy, sortOrder, page, limit } = req.query;
 
         // Express query params can come in as undefined, string, or array.
         // Normalize categories into string[].
-        let categoriesArr: string[] = [];
+        let categoriesArr = [];
         categoriesArr = categories
             .split(',')
-            .map((item: any) => item.trim())
+            .map((item) => item.trim())
             .filter(Boolean);
 
         const normalizedSortOrder =
             sortOrder === 'desc' || sortOrder === 'DESC' ? 'desc' : 'asc';
 
-        // Only allow known Prisma sortable fields.
+        // Only allow known sortable fields.
         const allowedSortFields = new Set(['price', 'name', 'stock', 'category', 'id']);
         const normalizedSortBy =
             typeof sortBy === 'string' && allowedSortFields.has(sortBy) ? sortBy : undefined;
-
 
         page = parseInt(page, 10);
         limit = parseInt(limit, 10);
@@ -54,6 +47,9 @@ export async function getProducts(req: any, res: any) {
                 ...(categoriesArr.length > 0 ? { category: { in: categoriesArr } } : {}),
             },
             ...(sortBy ? { orderBy: { [sortBy]: sortOrder?.toLowerCase() === "desc" ? "desc" : "asc" } } : {}),
+            include: {
+                image: true,
+            },
             skip: (page - 1) * limit,
             take: limit,
         });
@@ -76,13 +72,16 @@ export async function getProducts(req: any, res: any) {
     }
 }
 
-export async function getProduct(req: any, res: any) {
+export async function getProduct(req, res) {
     try {
         let { id } = req.query;
         id = parseInt(id);
         const product = await prisma.product.findUnique({
             where: {
                 id: id
+            },
+            include: {
+                image: true,
             },
         });
         if (!product) {
@@ -99,7 +98,7 @@ export async function getProduct(req: any, res: any) {
     }
 }
 
-export async function getRelatedProducts(req: any, res: any) {
+export async function getRelatedProducts(req, res) {
     try {
         let { category, id } = req.query;
         id = parseInt(id);
@@ -108,6 +107,9 @@ export async function getRelatedProducts(req: any, res: any) {
             where: {
                 category: category,
                 id: { not: id }
+            },
+            include: {
+                image: true,
             },
             take: 4
         });
@@ -123,3 +125,4 @@ export async function getRelatedProducts(req: any, res: any) {
         return res.status(500).json({ msg: 'Internal server error', error: String(error) });
     }
 }
+

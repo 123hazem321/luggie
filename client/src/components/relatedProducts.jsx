@@ -68,7 +68,7 @@ export default function RelatedItems({ category }) {
                 return (
                     <div key={index} className="group" onClick={(e) => { cardClick(e) }}>
                         <div className="relative aspect-square bg-surface-container rounded-xl overflow-hidden mb-4 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] transition-transform duration-300 group-hover:-translate-y-1">
-                            <img className="w-full h-full object-cover" data-alt={item.description} src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPmbh14qpmG8A5xHaOsbcGaFToNlK-XtA5X8wSblWagA0Wea1z20FRtdBkptD0rXZ1A8CzkjT2J8qhCKt1eSdVrIkBj-IeXL5DU6IsnjvbB_7DbxbaktXAcKa0qXzX4Pp8hO3JuyE-yQdTv34B1xqv432wkA7LX3t5_GriCxflU0u1cos68zFlUr4WKcdm-u8LF1yuZ1QWEYq3hhqxVTxgMwiBxwJX8Qxj5FsJ-VXILPyMTWm41juEYsyqIjoi2wYbwaoRl9ie3g" />
+                            <img className="w-full h-full object-cover" alt={item.name} src={item.image ? `http://localhost:3000/uploads/${item.image.filename}` : "https://placehold.co/400x400/e2e8f0/64748b?text=No+Image"} />
                             <button className="absolute bottom-4 right-4 bg-white p-2 rounded-full shadow-lg opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 flex items-center justify-center">
                                 <span className="material-symbols-outlined text-on-surface">shopping_cart</span>
                             </button>

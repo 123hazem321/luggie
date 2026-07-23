@@ -1,31 +1,15 @@
 import { PrismaClient } from "../generated/prisma/client.js"
 import { PrismaPg } from "@prisma/adapter-pg"
 
-type OrderSummary = {
-    id: number;
-    total: number;
-    productsCount: number;
-};
-
-
-
-
-
-
-
-
-
 const adapter = new PrismaPg({
-
-
-    connectionString: process.env.DATABASE_URL!
+    connectionString: process.env.DATABASE_URL
 })
 
 const prisma = new PrismaClient({
     adapter
 })
 
-export async function getOrders(req: any, res: any) {
+export async function getOrders(req, res) {
     try {
         let { page, limit } = req.query;
         let id = req.session.userId;
@@ -67,7 +51,6 @@ export async function getOrders(req: any, res: any) {
             });
         }
 
-
         // One extra query to compute both:
         // - productsCount: distinct productIds in the order
         const orderItems = await prisma.orderItem.findMany({
@@ -82,19 +65,17 @@ export async function getOrders(req: any, res: any) {
             },
         });
 
-        const productsCountMap = new Map<number, Set<number>>();
-
+        const productsCountMap = new Map();
 
         for (const item of orderItems) {
             // distinct products
             if (!productsCountMap.has(item.orderId)) {
-                productsCountMap.set(item.orderId, new Set<number>());
+                productsCountMap.set(item.orderId, new Set());
             }
-            productsCountMap.get(item.orderId)!.add(item.productId);
-
+            productsCountMap.get(item.orderId).add(item.productId);
         }
 
-        const dataArr: OrderSummary[] = orders.map((order) => {
+        const dataArr = orders.map((order) => {
             const productsSet = productsCountMap.get(order.id);
             const productsCount = productsSet ? productsSet.size : 0;
 
@@ -109,7 +90,6 @@ export async function getOrders(req: any, res: any) {
                 productsCount,
                 date: formatted
             };
-
         });
 
         return res.status(200).json({

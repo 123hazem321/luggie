@@ -129,7 +129,7 @@ export default function AdminDashboard() {
     return (
         <div className="bg-surface text-on-surface">
             <div className="flex min-h-screen">
-                <Sidebar />
+                <Sidebar activePage="dashboard" />
                 <main className="flex-1 flex flex-col min-w-0">
                     <header className="h-20 bg-surface flex items-center justify-between px-margin-desktop sticky top-0 z-30 custom-shadow-sm border-b border-surface-container-highest">
                         <div className="flex items-center flex-1 max-w-xl"></div>
@@ -146,7 +146,7 @@ export default function AdminDashboard() {
                     <div className="p-margin-desktop max-w-container-max mx-auto w-full">
                         <div className="mb-10">
                             <h1 className="font-display-lg text-display-lg-mobile md:text-headline-md text-on-background">Admin Overview</h1>
-                            <p className="text-on-surface-variant font-body-md">Welcome back, Alex. Here's what's happening with Lumina today.</p>
+                            <p className="text-on-surface-variant font-body-md">Welcome back, Here's what's happening with Luggie today.</p>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-12">
                             <div className="bg-surface-container-lowest p-6 rounded-xl custom-shadow-sm hover:-translate-y-1 transition-transform duration-300 border border-surface-container">

@@ -17,21 +17,30 @@ async function createOrder({ totalCost }) {
 
 export default function CheckoutButton({ totalCost }) {
     const { user } = useAuth();
-    const { userId } = user;
+    const userId = user?.userId;
     const queryClient = useQueryClient();
 
     const { mutate: checkout, isPending } = useMutation({
-        mutationFn: (({ totalCost }) => createOrder({ totalCost: totalCost })),
-        onSuccess: (data) => {
-            // Invalidate cart query so it refreshes
-            queryClient.invalidateQueries(["cart", userId]);
-            alert(`${data.msg || data.message} ID: ${data.orderId}`);
+        mutationFn: ({ totalCost }) => createOrder({ totalCost }),
+
+        onMutate: async ({ totalCost }) => {
+            await queryClient.cancelQueries({ queryKey: ["cart", userId] });
+            const previousCart = queryClient.getQueryData(["cart", userId]);
+            queryClient.setQueryData(["cart", userId], []);
+            return { previousCart };
         },
-        onError: (error) => {
-            alert("Checkout failed. Please try again.");
-            console.error(error);
-        }
+
+        onError: (error, variables, context) => {
+            if (context?.previousCart) {
+                queryClient.setQueryData(["cart", userId], context.previousCart);
+            }
+        },
+
+        onSettled: () => {
+            queryClient.invalidateQueries({ queryKey: ["cart", userId] });
+        },
     });
+
 
     return (
         <button onClick={() => checkout({ totalCost })} disabled={isPending} className="w-full bg-primary-container text-on-primary-fixed font-label-sm text-label-sm py-4 rounded-lg hover:-translate-y-1 transition-transform duration-200 shadow-md flex justify-center items-center gap-2">

@@ -1,17 +1,29 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { replace, useNavigate } from "react-router-dom";
 import { useProd } from '../productsContext';
 import { useAuth } from '../Auth';
 import Spinner from './Spinner';
 import api from '../Axios';
 import axios from 'axios';
+import toast from 'react-hot-toast';
 
 function computeProductsKeys(optionA, optionB, optionC, optionD) {
     // optionA = All Products => API categories should be empty
     if (optionA) return "";
     return `${optionB ? "electronics" : ""},${optionC ? "fashion" : ""},${optionD ? "home" : ""
         }`;
+}
+
+async function addToCartApi(items) {
+    try {
+        const res = await api.post('/addToCart', items, { withCredentials: true });
+        return res?.data?.msg;
+    } catch (err) {
+        const msg = err?.response?.data?.msg || err?.response?.data?.message;
+        if (msg) throw new Error(msg);
+        throw err;
+    }
 }
 
 async function fetchProducts(categories, searchTerm, sortBy, sortOrder, page) {
@@ -42,6 +54,7 @@ export default function ProductsList(props) {
     const navigate = useNavigate();
 
     const categoriesKey = computeProductsKeys(optionA, optionB, optionC, optionD);
+    const queryClient = useQueryClient();
 
     const { data, isLoading, isError, error } = useQuery({
         queryKey: ["products", categoriesKey, searchTerm, sortBy, sortOrder, page],
@@ -51,6 +64,16 @@ export default function ProductsList(props) {
         keepPreviousData: true,
     });
 
+    const { mutate: addCart, isPending: addCartPending } = useMutation({
+        mutationFn: (items) => addToCartApi(items),
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({ queryKey: ["cart", userId] });
+            toast.success(data);
+        },
+        onError: () => {
+            toast.error("Failed to add item. Please try again.");
+        }
+    });
 
     const products = data?.[0] ?? [];
     const meta = data?.[1] ?? {};
@@ -77,8 +100,8 @@ export default function ProductsList(props) {
         }
     }
 
-    if(products.length === 0 || !data){
-        return(
+    if (products.length === 0 || !data) {
+        return (
             <div className="flex justify-center items-center w-full" >
                 <h1 className="font-bold text-2xl" >No Products Found</h1>
             </div>
@@ -93,40 +116,40 @@ export default function ProductsList(props) {
         if (meta?.hasPrevPage) setPage((p) => Math.max(1, p - 1));
     };
 
-    const cardClick = function(e){
+    const cardClick = function (e) {
         let id = e.currentTarget.id;
-        navigate(`/product/${id}`, { replace : true })
+        navigate(`/product/${id}`, { replace: true })
     }
 
     return (
         <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {products.map((item, index) => (
-                    <div key={index} id={item.id} onClick={(e) => {cardClick(e)}} className="group bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:-translate-y-1 hover:shadow-[0px_10px_30px_rgba(0,0,0,0.08)] transition-all duration-300">
+                    <div key={index} id={item.id} onClick={(e) => { cardClick(e) }} className="group bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:-translate-y-1 hover:shadow-[0px_10px_30px_rgba(0,0,0,0.08)] transition-all duration-300">
                         <div className="relative h-64 bg-surface-container-low overflow-hidden">
                             <img
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHkVFcdhswHBhrZzymnyu4CJW3vqTKgnERbf-4oWteHmrUWMiRArrueIhwfm7SSCpX5XRzYSpJxXtRpzeXa9ICY6vGRFjlvBDCW0QpcJExA8DoJrukV-0SgtzEeX0nF3g9JKfhyEaVT70llMc_7FhpskjlyCIOHHyiGZ6Ed-rxVYBp2uynzZ4AHDm5t_XkqrkapMpLhFqMdaGh7OxHqYEfaipyHzvKStH0TWItywruyBTj7katZQNDcmNLYahMuQMjQm4J4VxuiA"
-                                data-alt="product"
+                                src={item.image ? `http://localhost:3000/uploads/${item.image.filename}` : "https://placehold.co/400x400/e2e8f0/64748b?text=No+Image"}
+                                alt={item.name}
                             />
-                            <span className="absolute top-4 left-4 px-3 py-1 bg-primary-container text-on-primary-container rounded-full font-label-sm text-label-sm">New</span>
-                            <button className="absolute top-4 right-4 w-10 h-10 bg-surface/80 backdrop-blur-sm rounded-full flex items-center justify-center text-on-surface hover:text-primary transition-colors">
-                                <span className="material-symbols-outlined">favorite</span>
-                            </button>
                         </div>
                         <div className="p-5">
                             <div className="flex justify-between items-start mb-2">
                                 <h3 className="font-headline-md text-[18px] font-bold text-on-surface line-clamp-1">{item.name}</h3>
                                 <span className="font-headline-md text-[18px] font-bold text-on-surface">${item.price}</span>
                             </div>
-                            <p className="font-body-md text-[14px] text-on-surface-variant mb-4">Brushed Brass Finish</p>
                             <div className="flex justify-between items-center">
                                 <div className="flex items-center text-primary-fixed-dim">
-                                    <span className="material-symbols-outlined filled-icon text-[18px]">star</span>
-                                    <span className="font-label-sm text-label-sm text-on-surface ml-1">4.8 (124)</span>
                                 </div>
-                                <button className="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors">
-                                    <span className="material-symbols-outlined">add_shopping_cart</span>
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        addCart({ productId: item.id, userId, quantity: 1 });
+                                    }}
+                                    disabled={addCartPending}
+                                    className="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors disabled:opacity-50"
+                                >
+                                    <span className="material-symbols-outlined">{addCartPending ? 'sync' : 'add_shopping_cart'}</span>
                                 </button>
                             </div>
                         </div>

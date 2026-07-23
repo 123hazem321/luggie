@@ -4,40 +4,38 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import Route from './routes/route.js';
 import cors from 'cors';
-const app = express();
-const port = 3000;
+import logger from './middleware/logger.js';
 
-
-
-
-// Recreate __dirname
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const app = express();
+
 app.use(cors({
-  origin: "http://localhost:5173", // frontend URL
+  origin: "http://localhost:5173",
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   credentials: true
 }));
 
 app.use(express.json());
 
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+
 app.use(session({
     secret: "ewqryopafudasf;lj123-3@r42521345.56+768sdfa_+:?re!2#@",
     resave: false,
     saveUninitialized: false,
     cookie: { 
-        httpOnly: true,                  // 1. Prevents XSS script access
-        secure: false, // 2. Requires HTTPS in production
-        sameSite: 'lax',                 // 3. Protects against CSRF attacks
-        maxAge: 1000 * 60 * 60 * 24     // 4. Sets expiration (e.g., 24 hours)
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        maxAge: 1000 * 60 * 60 * 24
     }
-}))
+}));
 
-
+// Logger middleware (logs POST, PATCH, PUT, DELETE actions)
+app.use('/api', logger);
 app.use('/api', Route);
-// app.use(express.static(path.join(__dirname, "../public")));
 
-app.listen(port, (): void => {
-    console.log(`server is running on port: ${port}.`);
-})
+export default app;
+

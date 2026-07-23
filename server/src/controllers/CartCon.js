@@ -1,33 +1,27 @@
 import { PrismaClient } from "../generated/prisma/client.js"
 import { PrismaPg } from "@prisma/adapter-pg"
 
-type CartSummary = {
-    id: number;
-    name: string;
-    quantity: number;
-    price: number;
-    productId: number;
-};
-
 const adapter = new PrismaPg({
-    connectionString: process.env.DATABASE_URL!
+    connectionString: process.env.DATABASE_URL
 })
 
 const prisma = new PrismaClient({
     adapter
 })
 
-export async function getCart(req: any, res: any) {
+export async function getCart(req, res) {
     try {
         let id = req.session.userId;
         let data = await prisma.cart.findUnique({
             where: { userId: id },
-            select: {
+            include: {
                 items: {
-                    select: {
-                        id: true,
-                        quantity: true,
-                        product: true,
+                    include: {
+                        product: {
+                            include: {
+                                image: true,
+                            },
+                        },
                     },
                 }
             }
@@ -36,14 +30,15 @@ export async function getCart(req: any, res: any) {
             return res.status(404).json({ "msg": 'no products found' })
         }
         if (data?.items[0]?.product.id) {
-            let dataArr: CartSummary[] = []
+            let dataArr = []
             data.items.forEach((item) => {
                 let id = item?.id;
                 let name = item?.product.name;
                 let quantity = item?.quantity;
                 let price = item?.product.price;
                 let productId = item?.product.id;
-                dataArr.push({ id, name, quantity, price, productId });
+                let image = item?.product?.image ?? null;
+                dataArr.push({ id, name, quantity, price, productId, image });
             })
             return res.status(200).json({ "products": dataArr });
         }
@@ -52,7 +47,7 @@ export async function getCart(req: any, res: any) {
     }
 }
 
-export async function addCart(req: any, res: any) {
+export async function addCart(req, res) {
     try {
         let { productId, quantity } = req.body
         let id = req.session.userId;
@@ -72,7 +67,6 @@ export async function addCart(req: any, res: any) {
             create: { cartId: cart.id, productId, quantity: quantity },
         })
 
-
         return res.status(201).json({ "msg": "product added to the cart successfully" })
 
     } catch (error) {
@@ -80,8 +74,7 @@ export async function addCart(req: any, res: any) {
     }
 }
 
-
-export async function addCartQuantity(req: any, res: any) {
+export async function addCartQuantity(req, res) {
     try {
         let { cartItemId } = req.body;
         await prisma.cartItem.update({
@@ -95,8 +88,7 @@ export async function addCartQuantity(req: any, res: any) {
     }
 }
 
-
-export async function subtractCartQuantity(req: any, res: any) {
+export async function subtractCartQuantity(req, res) {
     try {
         let { cartItemId } = req.body;
         console.log(cartItemId);
@@ -111,7 +103,7 @@ export async function subtractCartQuantity(req: any, res: any) {
     }
 }
 
-export async function deleteCartItem(req: any, res: any) {
+export async function deleteCartItem(req, res) {
     try {
         let { id } = req.params;
         id = parseInt(id);
@@ -124,7 +116,7 @@ export async function deleteCartItem(req: any, res: any) {
     }
 }
 
-export async function checkout(req: any, res: any) {
+export async function checkout(req, res) {
     try {
         let id = req.session.userId;
         let { totalCost } = req.body;
@@ -145,7 +137,7 @@ export async function checkout(req: any, res: any) {
             return res.status(404).json({ "msg": 'no products found' })
         }
         if (data?.items[0]?.product.id) {
-            let dataArr: CartSummary[] = []
+            let dataArr = []
             data.items.forEach((item) => {
                 let id = item?.id;
                 let name = item?.product.name;
@@ -184,3 +176,4 @@ export async function checkout(req: any, res: any) {
         return res.status(500).json({ "msg": "something went wrong!", "error": error });
     }
 }
+

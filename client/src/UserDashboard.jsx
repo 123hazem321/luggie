@@ -23,7 +23,7 @@ export default function UserDashboard() {
                             <h1 className="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg font-black text-on-surface leading-tight">
                                 Discover <br /><span className="text-primary-container relative">Brilliance.
                                     <svg className="absolute w-full h-4 -bottom-2 left-0 text-primary-fixed-dim" preserveAspectRatio="none" viewBox="0 0 200 10"><path d="M0 5 Q 100 10 200 5" fill="none" stroke="currentColor" strokeWidth="4"></path></svg>
-                                </span><br /> Shop Lumina.
+                                </span><br /> Shop Luggie.
                             </h1>
                             <p className="font-body-lg text-body-lg text-secondary max-w-lg">
                                 Elevate your everyday with our curated collection of high-end electronics, fashion, and home essentials. Designed for the modern professional.

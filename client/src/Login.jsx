@@ -39,7 +39,7 @@ export default function Login() {
                     <div className="mx-auto w-full max-w-sm lg:w-96">
                         <div>
                             <a className="font-display-lg text-display-lg text-primary tracking-tight font-black transition-opacity hover:opacity-80" href="#">
-                                Lumina
+                                Luggie
                             </a>
                             <h2 className="mt-8 font-headline-md text-headline-md tracking-tight text-on-surface">
                                 Welcome back

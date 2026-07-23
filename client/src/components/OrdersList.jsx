@@ -52,7 +52,7 @@ export default function OrdersList() {
         if (axios.isAxiosError(error)) {
             return (
                 <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mt-8 text-center">
-                    Error: {error.response?.data?.message}
+                    No Orders Found
                 </h1>
             );
         }

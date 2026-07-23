@@ -2,9 +2,8 @@ import { PrismaClient } from "../src/generated/prisma/client.js"
 import { PrismaPg } from "@prisma/adapter-pg"
 import 'dotenv/config';
 
-
 const adapter = new PrismaPg({
-    connectionString: process.env.DATABASE_URL!
+    connectionString: process.env.DATABASE_URL
 })
 
 const prisma = new PrismaClient({
@@ -58,31 +57,40 @@ async function main() {
         data: {
             name: 'john',
             email: 'john@gmail.com',
-            password: 'john123'
+            password: 'john123',
+            createdAt: new Date("2026-01-15T10:30:00Z")
         }
     });
     await prisma.user.create({
         data: {
             name: 'david',
             email: 'david@gmail.com',
-            password: 'david123'
+            password: 'david123',
+            createdAt: new Date("2026-03-22T14:15:00Z")
         }
     });
     await prisma.user.create({
         data: {
             name: 'hamza',
             email: 'hamza@gmail.com',
-            password: 'hamza123'
+            password: 'hamza123',
+            createdAt: new Date("2026-07-10T09:00:00Z")
         }
     });
-    
+    await prisma.user.create({
+        data: {
+            name: 'jeff',
+            email: 'jeff@gmail.com',
+            password: 'jeff1234',
+            isadmin: true
+        }
+    });
 
-    
-
-    console.log(`✅ Seeded: 5 Products, 3 Users`);
+    console.log(`✅ Seeded: 5 Products, 4 Users`);
     console.log('✅ Products linked to each category.');
 }
 
 main()
     .catch((e) => { console.error(e); process.exit(1); })
     .finally(async () => { await prisma.$disconnect(); });
+
